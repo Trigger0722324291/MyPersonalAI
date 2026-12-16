@@ -235,3 +235,5 @@ def ask():
         return jsonify({
             "error": "MyPersonalAI ntishoboye gusubiza ubu. Ongera ugerageze."
         }), 500
+
+
