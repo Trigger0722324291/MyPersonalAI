@@ -214,35 +214,36 @@ def ask():
 
     try:
         from openai import OpenAI
-        client = OpenAI(api_key=api_key)
+       
+    from google import genai
+    import os
 
-        languages = {
-            "rw": "Kinyarwanda",
-            "en": "English",
-            "fr": "French"
-        }
+    api_key = os.environ.get("GEMINI_API_KEY")
 
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are MyPersonalAI, a helpful assistant. "
-                    "Always answer in " + languages.get(language, "Kinyarwanda") +
-                    ". Help with general questions and office work."
-                },
-                {"role": "user", "content": question}
-            ]
-        )
+    if not api_key:
+        return jsonify({"error": "GEMINI_API_KEY ntibonetse"}), 500
 
-        answer = response.choices[0].message.content
-        return jsonify({"answer": answer})
+    client = genai.Client(api_key=api_key)
 
-    except Exception:
-        app.logger.exception("AI request failed")
-        return jsonify({
-            "error": "AI ntishoboye gusubiza ubu. Ongera ugerageze."
-        }), 500
+    languages = {
+        "rw": "Kinyarwanda",
+        "en": "English",
+        "fr": "French"
+    }
+
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=[
+            "You are MyPersonalAI, a helpful assistant. "
+            "Always answer in " + languages.get(language, "Kinyarwanda") +
+            ". Help with general questions and office work.",
+            question
+        ]
+    )
+
+    answer = response.text
+    return jsonify({"answer": answer})
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
