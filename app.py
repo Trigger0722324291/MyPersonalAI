@@ -188,62 +188,50 @@ async function askAI() {
 }
 </script>
 
-</body>
-</html>
-"""
-
-@app.route("/")
-def home():
-    return render_template_string(HTML)
-
 @app.route("/ask", methods=["POST"])
 def ask():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     question = data.get("question", "").strip()
     language = data.get("language", "rw")
 
     if not question:
         return jsonify({"error": "Please enter a question"}), 400
 
-    api_key = os.environ.get("OPENAI_API_KEY")
-
-    if not api_key:
-        return jsonify({
-            "error": "AI ntirashyirwamo API key. Turacyategura kuyihuza."
-        }), 503
-
-    try:
-        from openai import OpenAI
-       
-    from google import genai
-    import os
-
     api_key = os.environ.get("GEMINI_API_KEY")
 
     if not api_key:
-        return jsonify({"error": "GEMINI_API_KEY ntibonetse"}), 500
+        return jsonify({
+            "error": "GEMINI_API_KEY ntibonetse muri Render."
+        }), 503
 
-    client = genai.Client(api_key=api_key)
+    try:
+        from google import genai
 
-    languages = {
-        "rw": "Kinyarwanda",
-        "en": "English",
-        "fr": "French"
-    }
+        client = genai.Client(api_key=api_key)
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=[
-            "You are MyPersonalAI, a helpful assistant. "
-            "Always answer in " + languages.get(language, "Kinyarwanda") +
-            ". Help with general questions and office work.",
-            question
-        ]
-    )
+        languages = {
+            "rw": "Kinyarwanda",
+            "en": "English",
+            "fr": "French"
+        }
 
-    answer = response.text
-    return jsonify({"answer": answer})
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=(
+                "You are MyPersonalAI, a helpful AI assistant. "
+                "Always answer in "
+                + languages.get(language, "Kinyarwanda")
+                + ". Help with general questions and office work.\n\n"
+                + question
+            )
+        )
 
+        answer = response.text
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+        return jsonify({"answer": answer})
+
+    except Exception:
+        app.logger.exception("Gemini AI request failed")
+        return jsonify({
+            "error": "MyPersonalAI ntishoboye gusubiza ubu. Ongera ugerageze."
+        }), 500
