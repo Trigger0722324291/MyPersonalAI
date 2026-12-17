@@ -171,7 +171,19 @@ const translations = {
     }
 };
 
-    model="gemini-3.5-flash-lite",
+    
+function changeLanguage() {
+    const lang = document.getElementById("language").value;
+    const t = translations[lang];
+
+    document.getElementById("welcome").textContent = t.welcome;
+    document.getElementById("languageLabel").textContent = t.language;
+    document.getElementById("questionLabel").textContent = t.question;
+    document.getElementById("question").placeholder = t.placeholder;
+    document.getElementById("sendButton").textContent = t.send;
+    document.getElementById("answer").textContent = "";
+}
+
     const lang = document.getElementById("language").value;
     const t = translations[lang];
 
