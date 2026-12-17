@@ -171,7 +171,7 @@ const translations = {
     }
 };
 
-function changeLanguage() {
+    model="gemini-3.5-flash-lite",
     const lang = document.getElementById("language").value;
     const t = translations[lang];
 
